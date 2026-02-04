@@ -1,6 +1,6 @@
 {
   "name": "@hoanggbao00/expo-network-traffic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A lightweight, real-time network traffic monitor for React Native & Expo, built with the modern Expo Modules API. (Android Only for now)",
   "main": "build/index.js",
   "types": "build/index.d.ts",
