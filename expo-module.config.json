@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ExpoNetworkTrafficModule"]
+  },
+  "android": {
+    "modules": ["com.hoanggbao00.networktraffic.ExpoNetworkTrafficModule"]
+  }
+}
