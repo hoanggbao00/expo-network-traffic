@@ -5,5 +5,4 @@ declare class ExpoNetworkTrafficModule extends NativeModule {
   getTotalTxBytes(): number;
 }
 
-// Load module từ Native
 export default requireNativeModule<ExpoNetworkTrafficModule>('ExpoNetworkTraffic');

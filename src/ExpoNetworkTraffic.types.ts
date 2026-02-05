@@ -14,6 +14,11 @@ export interface NetworkTrafficOptions {
    * @default 2
    */
   decimals?: number;
+  /**
+   * Whether to automatically clear the total downloaded and uploaded bytes.
+   * @default true
+   */
+  autoClearTotal?: boolean;
 }
 
 export interface NetworkTrafficResult {

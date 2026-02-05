@@ -1,14 +1,18 @@
-import { StyleSheet, Text, View, SafeAreaView, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, SafeAreaView, TouchableOpacity, Pressable } from 'react-native';
 import { useNetworkTraffic } from 'expo-network-traffic';
-import { useTrafficSimulator } from './hooks/use-traffic-simulator'; 
+import { useTrafficSimulator } from './hooks/use-traffic-simulator';
+import { useState } from 'react';
 
 export default function App() {
+  const [enabled, setEnabled] = useState(true);
+  
   const { 
     downStr, 
     upStr, 
     totalDown, 
-    totalUp 
-  } = useNetworkTraffic({ interval: 2000 }); 
+    totalUp,
+    clearTotal
+  } = useNetworkTraffic({ interval: 2000, enabled, autoClearTotal: true }); 
 
   // Hook simulator
   const { 
@@ -24,7 +28,6 @@ export default function App() {
       <View style={styles.content}>
         <Text style={styles.header}>📡 Network Monitor</Text>
 
-        {/* --- KHU VỰC HIỂN THỊ --- */}
         <View style={styles.card}>
           <Text style={styles.label}>Download ⬇️</Text>
           <Text style={[styles.value, { color: '#007AFF' }]}>{downStr}</Text>
@@ -37,35 +40,51 @@ export default function App() {
           <Text style={styles.subValue}>Total: {(totalUp / 1024 / 1024).toFixed(1)} MB</Text>
         </View>
 
-        {/* --- KHU VỰC TEST BUTTONS --- */}
         <View style={styles.buttonContainer}>
-          <Text style={styles.sectionTitle}>🛠 Traffic Simulator</Text>
-          
+          <Text style={styles.sectionTitle}>Auto-clear totals test</Text>
+          <Text style={styles.helperText}>
+            {`enabled: ${enabled ? 'true' : 'false'} · autoClearTotal: true`}
+          </Text>
+          <Text style={styles.helperText}>
+            Toggle enabled OFF → ON to verify totals reset automatically.
+          </Text>
+
           <View style={styles.row}>
-            {/* Nút Download */}
-            <TouchableOpacity 
-              style={[styles.btn, isDownloading && styles.btnActive]} 
+            <Pressable
+              style={({ pressed }) => [styles.btn, styles.btnSecondary, pressed && styles.btnPressed]}
+              onPress={() => setEnabled((v) => !v)}
+            >
+              <Text style={styles.btnText}>{enabled ? 'Disable hook' : 'Enable hook'}</Text>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+              onPress={clearTotal}
+            >
+              <Text style={styles.btnText}>Clear totals</Text>
+            </Pressable>
+          </View>
+
+          <Text style={[styles.sectionTitle, { marginTop: 18 }]}>🛠 Traffic Simulator</Text>
+
+          <View style={styles.row}>
+            <TouchableOpacity
+              style={[styles.btn, isDownloading && styles.btnActive]}
               onPress={startDownload}
               disabled={isDownloading || isUploading}
             >
-              <Text style={styles.btnText}>
-                {isDownloading ? '🔥 Downloading...' : 'Test Download'}
-              </Text>
+              <Text style={styles.btnText}>{isDownloading ? '🔥 Downloading...' : 'Test Download'}</Text>
             </TouchableOpacity>
 
-            {/* Nút Upload */}
-            <TouchableOpacity 
-              style={[styles.btn, isUploading && styles.btnActive]} 
+            <TouchableOpacity
+              style={[styles.btn, isUploading && styles.btnActive]}
               onPress={startUpload}
               disabled={isDownloading || isUploading}
             >
-              <Text style={styles.btnText}>
-                {isUploading ? '🚀 Uploading...' : 'Test Upload'}
-              </Text>
+              <Text style={styles.btnText}>{isUploading ? '🚀 Uploading...' : 'Test Upload'}</Text>
             </TouchableOpacity>
           </View>
 
-          {/* Nút Stop */}
           {(isDownloading || isUploading) && (
             <TouchableOpacity style={[styles.btn, styles.btnStop]} onPress={stopAll}>
               <Text style={styles.btnText}> STOP TEST</Text>
@@ -94,13 +113,20 @@ const styles = StyleSheet.create({
 
   // Button styles
   buttonContainer: { width: '100%', marginTop: 20, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#e5e5ea' },
-  sectionTitle: { fontSize: 16, fontWeight: '600', marginBottom: 15, color: '#3a3a3c', textAlign: 'center' },
+  sectionTitle: { fontSize: 16, fontWeight: '600', marginBottom: 8, color: '#3a3a3c', textAlign: 'center' },
+  helperText: { fontSize: 12, color: '#6b6b70', textAlign: 'center', marginBottom: 6 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginBottom: 10 },
-  btn: { 
-    flex: 1, backgroundColor: '#007AFF', padding: 15, borderRadius: 10, alignItems: 'center',
-    opacity: 1 
+  btn: {
+    flex: 1,
+    backgroundColor: '#007AFF',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    opacity: 1,
   },
-  btnActive: { backgroundColor: '#5856D6' }, // Màu tím khi đang chạy
-  btnStop: { backgroundColor: '#FF3B30', width: '100%' }, // Màu đỏ cho nút Stop
+  btnSecondary: { backgroundColor: '#8e8e93' },
+  btnPressed: { opacity: 0.75 },
+  btnActive: { backgroundColor: '#5856D6' },
+  btnStop: { backgroundColor: '#FF3B30', width: '100%' },
   btnText: { color: 'white', fontWeight: 'bold', fontSize: 14 }
 });
